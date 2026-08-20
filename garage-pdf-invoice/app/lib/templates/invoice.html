@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Invoice {{secondaryId}}</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 40px 16px;
+    background: #e5e5e5;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    color: #111;
+  }
+
+  .sheet {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid #ccc;
+  }
+
+  .sheet-inner { padding: 48px; }
+
+  /* Masthead */
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #111;
+  }
+
+  .invoice-tag .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #555;
+    margin: 0 0 4px;
+  }
+
+  .invoice-tag h1 {
+    font-size: 26px;
+    margin: 0;
+  }
+
+  .status-chip {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #fff;
+    background: #333;
+    padding: 4px 9px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .meta-block { text-align: right; }
+
+  .meta-row {
+    font-size: 12px;
+    color: #444;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 2px 0;
+  }
+
+  .meta-row span.label { color: #888; }
+
+  /* Reference strip */
+  .ref-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 28px;
+    padding: 14px 0;
+    border-bottom: 1px solid #ddd;
+    font-size: 10.5px;
+    color: #555;
+  }
+
+  .ref-strip .ref-item .k {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #999;
+    margin-right: 6px;
+  }
+
+  /* Listing summary */
+  .listing-summary {
+    padding: 26px 0;
+    border-bottom: 1px solid #ddd;
+  }
+
+  .listing-copy h2 {
+    font-size: 18px;
+    margin: 0 0 8px;
+  }
+
+  .listing-copy .category-line {
+    font-size: 12px;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 10px;
+  }
+
+  .listing-copy p.desc {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #333;
+    margin: 0;
+  }
+
+  .tag-row { margin-top: 10px; }
+
+  .tag {
+    font-size: 11px;
+    color: #333;
+    border: 1px solid #999;
+    border-radius: 3px;
+    padding: 2px 7px;
+  }
+
+  /* Data plate (spec summary) */
+  .data-plate {
+    margin: 26px 0;
+    background: #fafafa;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    padding: 20px 24px;
+  }
+
+  .plate-title {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #666;
+    margin: 0 0 12px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 8px;
+  }
+
+  .plate-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 20px;
+  }
+
+  .plate-field .k {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #888;
+    margin: 0 0 3px;
+  }
+
+  .plate-field .v {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  /* Pricing */
+  table.pricing {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+  }
+
+  table.pricing thead th {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #555;
+    text-align: left;
+    padding: 0 0 8px;
+    border-bottom: 2px solid #111;
+  }
+
+  table.pricing thead th.num { text-align: right; }
+
+  table.pricing tbody td {
+    padding: 10px 0;
+    border-bottom: 1px solid #ddd;
+    font-size: 13.5px;
+  }
+
+  table.pricing tbody td.num { text-align: right; }
+  table.pricing tbody .row-label { color: #555; }
+
+  .totals-row.grand {
+    display: flex;
+    justify-content: space-between;
+    border-top: 2px solid #111;
+    margin-top: 4px;
+    padding-top: 14px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  /* Attributes */
+  .attr-block {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid #ddd;
+  }
+
+  .attr-block h4 {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #555;
+    margin: 0 0 4px;
+  }
+
+  .attr-block .attr-note {
+    font-size: 11px;
+    color: #888;
+    margin: 0 0 8px;
+  }
+
+  /* Footer */
+  .footer-refs {
+    margin-top: 30px;
+    padding-top: 14px;
+    border-top: 1px solid #ddd;
+    font-size: 10px;
+    color: #888;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+
+  @media (max-width: 640px) {
+    .sheet-inner { padding: 28px 20px; }
+    .masthead { flex-direction: column; gap: 14px; }
+    .meta-block { text-align: left; }
+    .meta-row { justify-content: flex-start; }
+    .plate-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sheet { border: none; max-width: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="sheet-inner">
+
+      <div class="masthead">
+        <div class="invoice-tag">
+          <p class="eyebrow">Transaction Record</p>
+          <h1>Invoice</h1>
+        </div>
+        <div class="meta-block">
+          <div class="status-chip">{{status}}</div>
+          <div class="meta-row" style="margin-top:10px;"><span class="label">Invoice No.</span><span>{{secondaryId}}</span></div>
+          <div class="meta-row"><span class="label">Issued</span><span>{{createdAt}}</span></div>
+          <div class="meta-row"><span class="label">Updated</span><span>{{updatedAt}}</span></div>
+          {{#startDate}}
+          <div class="meta-row"><span class="label">Starts</span><span>{{startDate}}</span></div>
+          {{/startDate}}
+          {{#expirationDate}}
+          <div class="meta-row"><span class="label">Expires</span><span>{{expirationDate}}</span></div>
+          {{/expirationDate}}
+        </div>
+      </div>
+
+      <div class="listing-summary">
+        <div class="listing-copy">
+          <h2>{{listingTitle}}</h2>
+          <p class="category-line">{{category.name}} &middot; {{category.industry}} &middot; {{address.state}}</p>
+          <p class="desc">{{listingDescription}}</p>
+          {{#tagsDisplay}}
+          <div class="tag-row">
+            <span class="tag">{{tagsDisplay}}</span>
+          </div>
+          {{/tagsDisplay}}
+        </div>
+      </div>
+
+      <div class="data-plate">
+        <p class="plate-title">Apparatus Data Plate</p>
+        <div class="plate-grid">
+          <div class="plate-field">
+            <p class="k">Year</p>
+            <p class="v">{{itemAge}}</p>
+          </div>
+          <div class="plate-field">
+            <p class="k">Make</p>
+            <p class="v">{{itemBrand}}</p>
+          </div>
+          <div class="plate-field">
+            <p class="k">GVWR</p>
+            <p class="v">{{itemWeight}} LB</p>
+          </div>
+          <div class="plate-field">
+            <p class="k">Delivery</p>
+            <p class="v">{{deliveryMethod}}</p>
+          </div>
+          <div class="plate-field">
+            <p class="k">Pickup Available</p>
+            <p class="v">{{#isPickupAvailable}}Yes{{/isPickupAvailable}}{{^isPickupAvailable}}No{{/isPickupAvailable}}</p>
+          </div>
+          <div class="plate-field">
+            <p class="k">Sale Type</p>
+            <p class="v">{{#isAuction}}Auction{{/isAuction}}{{^isAuction}}Fixed Price{{/isAuction}}</p>
+          </div>
+        </div>
+      </div>
+
+      <table class="pricing">
+        <thead>
+          <tr>
+            <th>Price Reference</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">Selling Price</td>
+            <td class="num">{{sellingPrice}}</td>
+          </tr>
+          {{#appraisedPrice}}
+          <tr>
+            <td class="row-label">Appraised Price</td>
+            <td class="num">{{appraisedPrice}}</td>
+          </tr>
+          {{/appraisedPrice}}
+          {{#estimatedPriceMin}}
+          <tr>
+            <td class="row-label">Estimated Range</td>
+            <td class="num">{{estimatedPriceMin}} &ndash; {{estimatedPriceMax}}</td>
+          </tr>
+          {{/estimatedPriceMin}}
+        </tbody>
+      </table>
+
+      <div class="totals-row grand">
+        <span>Total Due</span>
+        <span>{{sellingPrice}}</span>
+      </div>
+
+      <!-- attributesDisplay is a pre-joined string, e.g. "id1: val1 | id2: val2" -->
+      {{#attributesDisplay}}
+      <div class="attr-block">
+        <h4>Listing Attributes</h4>
+        <p class="attr-note">Raw attribute codes &mdash; not resolved to labels</p>
+        <p>{{attributesDisplay}}</p>
+      </div>
+      {{/attributesDisplay}}
+
+      <div class="footer-refs">
+        <span>Listing ID: {{id}}</span>
+        <span>Category ID: {{categoryId}}</span>
+        <span>Record generated {{updatedAt}}</span>
+      </div>
+
+    </div>
+  </div>
+</body>
+</html>
